@@ -183,6 +183,10 @@ jobs:
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
+          # Newest declared version. Not the runner's default python3 (3.14):
+          # the locked onnxruntime (via openkb -> markitdown -> magika) has no
+          # 3.14 wheels.
+          python-version: "3.13"
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
           cache-suffix: package

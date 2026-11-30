@@ -182,8 +182,8 @@ OpenKB CLI와 마찬가지로 인증이 없는 **로컬 단일 사용자용 도�
 ## 개발
 
 ```bash
-# Backend tests (synthetic KB fixture, no LLM, no network)
-cd backend && uv run pytest -q
+# Backend lint and tests (synthetic KB fixture, no LLM, no network)
+cd backend && uv run ruff check . ../scripts && uv run pytest -q
 
 # Frontend checks
 cd frontend && npx tsc --noEmit && npm run build && npx vitest run
@@ -191,6 +191,9 @@ cd frontend && npx tsc --noEmit && npm run build && npx vitest run
 # Python package (sdist + wheel in backend/dist, with the frontend inside)
 cd frontend && npm ci && npm run build && cd ../backend && uv build
 ```
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml)이 모든 풀 리퀘스트와 `main`
+푸시마다 위 검사를 실행합니다. 백엔드는 Python 3.11, 3.12, 3.13에서 확인합니다.
 
 `uv build`는 `frontend/dist`를 패키지 안에 넣으며, 프런트엔드를 먼저 빌드하지
 않았다면 실패합니다. 배포는 자동화되어 있습니다. GitHub 릴리스를 게시하면

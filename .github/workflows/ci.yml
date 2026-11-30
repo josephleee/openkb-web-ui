@@ -1,0 +1,228 @@
+# Checks every pull request and every push to main.
+#
+# Backend: ruff and pytest (Python 3.11-3.13, the versions pyproject.toml
+# declares). Frontend: tsc typecheck, vitest and the production build. Package:
+# the sdist and wheel built from that frontend build, checked to carry the UI
+# and installed to prove the server finds it.
+#
+# Actions are pinned to major versions; Dependabot (.github/dependabot.yml)
+# keeps them current. astral-sh/setup-uv publishes no major tag since v7, so it
+# is pinned by commit like in release.yml.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# A newer push to a pull request cancels its older run. Runs on main are never
+# cancelled, so every commit there keeps a result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  backend-lint:
+    name: Backend lint (ruff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+          cache-suffix: lint
+
+      - name: Ruff
+        working-directory: backend
+        # scripts/ holds the demo-KB builder the tests import.
+        run: uv run --locked --only-group dev ruff check --output-format=github . ../scripts
+
+  backend-test:
+    name: Backend tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+          cache-suffix: test
+
+      - name: Install
+        working-directory: backend
+        run: uv sync --locked
+
+      - name: Pytest
+        working-directory: backend
+        run: uv run --locked pytest -q
+
+  frontend-lint:
+    name: Frontend lint (tsc)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        working-directory: frontend
+        run: npm ci
+
+      # The frontend has no ESLint; its strict tsconfig (noUnusedLocals,
+      # noUnusedParameters, ...) is the lint.
+      - name: Typecheck
+        working-directory: frontend
+        run: npm run typecheck
+
+  frontend-test:
+    name: Frontend tests (vitest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        working-directory: frontend
+        run: npm ci
+
+      - name: Vitest
+        working-directory: frontend
+        run: npm test
+
+  frontend-build:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+          if-no-files-found: error
+          retention-days: 3
+
+  package:
+    name: Wheel build (bundles the frontend)
+    needs: frontend-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+          cache-suffix: package
+
+      # Same build as release.yml: the sdist, then the wheel from that sdist.
+      - name: Build the sdist and wheel
+        working-directory: backend
+        run: uv build
+
+      - name: Check both carry this frontend build
+        working-directory: backend
+        run: |
+          wheel=$(ls dist/*.whl)
+          sdist=$(ls dist/*.tar.gz)
+          unzip -l "$wheel" | grep -q ' openkb_web/static/index.html$' \
+            || { echo "::error::wheel has no bundled frontend"; exit 1; }
+          unzip -l "$wheel" | grep -qE ' openkb_web/static/assets/[^/]+\.js$' \
+            || { echo "::error::wheel has no bundled frontend assets"; exit 1; }
+          unzip -p "$wheel" openkb_web/static/index.html | cmp - ../frontend/dist/index.html \
+            || { echo "::error::wheel's index.html is not this run's frontend build"; exit 1; }
+          tar -tzf "$sdist" | grep -q '/openkb_web/static/index.html$' \
+            || { echo "::error::sdist has no bundled frontend"; exit 1; }
+          uvx twine==7.0.0 check --strict dist/*
+
+      # Install the wheel (not the checkout) with the locked dependencies and
+      # run it from outside the repo, so only the installed package is
+      # importable and the server must find the UI inside it.
+      - name: Install the wheel and check it serves the bundled UI
+        working-directory: backend
+        run: |
+          uv sync --locked --no-dev --no-install-project
+          uv pip install --python .venv/bin/python --no-deps dist/*.whl
+          python="$PWD/.venv/bin/python"
+          cd "$RUNNER_TEMP"
+          "$python" -c '
+          import openkb_web.main as m
+          dist = m.find_frontend_dist()
+          print("serving UI from", dist)
+          assert dist == m._PACKAGED_FRONTEND.resolve(), dist
+          assert "site-packages" in dist.parts, dist
+          assert (dist / "index.html").is_file()
+          assert any((dist / "assets").glob("*.js"))
+          '

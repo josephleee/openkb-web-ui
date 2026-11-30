@@ -90,7 +90,7 @@ async def test_page_detail_exact_and_unresolved_links(client):
     assert "---" not in page["body"].split("\n", 1)[0]  # frontmatter stripped
     assert isinstance(page["mtime"], float)
 
-    links = {l["raw"]: l for l in page["wikilinks"]}
+    links = {link["raw"]: link for link in page["wikilinks"]}
     assert links["concepts/sequence-modeling"]["target"] == "concepts/sequence-modeling"
     assert links["entities/vaswani-et-al"]["target"] == "entities/vaswani-et-al"
     assert links["summaries/demo-paper"]["target"] == "summaries/demo-paper"
@@ -105,7 +105,9 @@ async def test_page_detail_fuzzy_link_resolution(client):
     page = resp.json()
 
     fuzzy = next(
-        l for l in page["wikilinks"] if l["raw"] == "concepts/Attention_Mechanism"
+        link
+        for link in page["wikilinks"]
+        if link["raw"] == "concepts/Attention_Mechanism"
     )
     assert fuzzy["target"] == "concepts/attention-mechanism"
     assert fuzzy["alias"] is None
@@ -124,13 +126,15 @@ async def test_page_detail_alias_split(client, kb_dir: Path):
     assert resp.status_code == 200
     links = resp.json()["wikilinks"]
 
-    resolved = next(l for l in links if l["raw"].startswith("concepts/attention"))
+    resolved = next(
+        link for link in links if link["raw"].startswith("concepts/attention")
+    )
     assert resolved == {
         "raw": "concepts/attention-mechanism|the attention idea",
         "target": "concepts/attention-mechanism",
         "alias": "the attention idea",
     }
-    ghost = next(l for l in links if l["raw"].startswith("concepts/nowhere"))
+    ghost = next(link for link in links if link["raw"].startswith("concepts/nowhere"))
     assert ghost["target"] is None
     assert ghost["alias"] == "a ghost alias"
 
@@ -142,7 +146,7 @@ async def test_page_detail_index(client):
     assert page["kind"] == "index"
     assert page["frontmatter"] == {}
     assert page["body"].startswith("# Knowledge Base Index")
-    assert all(l["target"] is not None for l in page["wikilinks"])
+    assert all(link["target"] is not None for link in page["wikilinks"])
 
 
 async def test_page_detail_404s(client):

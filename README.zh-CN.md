@@ -188,8 +188,8 @@ openkb-web --kb-dir /path/to/kb --token-file ~/.openkb-web-token
 ## 开发
 
 ```bash
-# Backend tests (synthetic KB fixture, no LLM, no network)
-cd backend && uv run pytest -q
+# Backend lint and tests (synthetic KB fixture, no LLM, no network)
+cd backend && uv run ruff check . ../scripts && uv run pytest -q
 
 # Frontend checks
 cd frontend && npx tsc --noEmit && npm run build && npx vitest run
@@ -197,6 +197,9 @@ cd frontend && npx tsc --noEmit && npm run build && npx vitest run
 # Python package (sdist + wheel in backend/dist, with the frontend inside)
 cd frontend && npm ci && npm run build && cd ../backend && uv build
 ```
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) 会在每个 pull request 和每次推送到
+`main` 时运行上述检查，后端在 Python 3.11、3.12 和 3.13 上测试。
 
 `uv build` 会把 `frontend/dist` 打包进去；如果还没有构建前端，构建会直接失败。
 发布已经自动化：在 GitHub 上发布 release 时，

@@ -201,8 +201,8 @@ not report security problems in public issues.
 ## Development
 
 ```bash
-# Backend tests (synthetic KB fixture, no LLM, no network)
-cd backend && uv run pytest -q
+# Backend lint and tests (synthetic KB fixture, no LLM, no network)
+cd backend && uv run ruff check . ../scripts && uv run pytest -q
 
 # Frontend checks
 cd frontend && npx tsc --noEmit && npm run build && npx vitest run
@@ -210,6 +210,9 @@ cd frontend && npx tsc --noEmit && npm run build && npx vitest run
 # Python package (sdist + wheel in backend/dist, with the frontend inside)
 cd frontend && npm ci && npm run build && cd ../backend && uv build
 ```
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs these checks on every pull
+request and every push to `main`, the backend on Python 3.11, 3.12 and 3.13.
 
 `uv build` embeds `frontend/dist` in the package and fails if the frontend has
 not been built. Publishing is automated: when a GitHub release is published,

@@ -71,6 +71,7 @@ This directory is the Python project. From a source checkout:
 uv sync
 uv run openkb-web --kb-dir /path/to/your/kb        # or set OPENKB_WEB_KB_DIR
 uv run pytest -q                                   # synthetic KB, no LLM, no network
+uv run ruff check . ../scripts                     # lint, as CI runs it
 ```
 
 The server wraps exactly one OpenKB knowledge base:

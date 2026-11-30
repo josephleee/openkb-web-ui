@@ -1,0 +1,119 @@
+name: Bug report
+description: Something in the web UI or its backend doesn't work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+
+        **Security problems do not belong here.** Report them privately through
+        [private vulnerability reporting](https://github.com/josephleee/openkb-web-ui/security/advisories/new),
+        as [SECURITY.md](https://github.com/josephleee/openkb-web-ui/blob/main/SECURITY.md) explains.
+
+        If the problem is in ingestion, compilation or the chat agent's answers
+        themselves, it may be an [OpenKB](https://github.com/VectifyAI/OpenKB/issues) bug.
+        Report it here anyway if you're not sure.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you file
+      options:
+        - label: This is not a security vulnerability.
+          required: true
+        - label: I searched the existing issues and this hasn't been reported yet.
+          required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the bug. Screenshots help for UI problems.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start openkb-web with ...
+        2. Open ...
+        3. Click ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Dashboard
+        - Wiki
+        - Chat
+        - Documents (upload, add URL, remove, recompile)
+        - Graph
+        - Install, packaging or startup
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The `openkb-web` package version, or the commit you run from source (`git rev-parse --short HEAD`).
+      placeholder: e.g. 0.1.0 or 38cc94f
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How do you run it?
+      options:
+        - Installed package (uvx, pipx or pip)
+        - From source, backend serving the built frontend
+        - From source, Vite dev server
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: demo-kb
+    attributes:
+      label: Does it happen with the demo knowledge base?
+      description: "`scripts/make_demo_kb.py` builds a synthetic KB with no LLM calls (see the README)."
+      options:
+        - "Yes"
+        - "No"
+        - Didn't try
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, browser. Also the Node.js version if you run from source, and any non-default `--host`, `OPENKB_WEB_ALLOWED_HOSTS` or `OPENKB_WEB_CORS_ORIGINS` settings or reverse proxy.
+      placeholder: |
+        OS: macOS 15
+        Python: 3.12
+        Browser: Firefox 140
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Server output or the browser console around the error. **Remove API keys and anything private from your knowledge base first.**
+      render: shell

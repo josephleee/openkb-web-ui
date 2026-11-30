@@ -1,0 +1,10 @@
+# Blank issues stay enabled: the repository has no Discussions and no question
+# form, so questions and documentation problems still need a way in.
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/josephleee/openkb-web-ui/security/advisories/new
+    about: Report security problems privately through GitHub. Never open a public issue for them (see SECURITY.md).
+  - name: OpenKB bugs and features
+    url: https://github.com/VectifyAI/OpenKB/issues
+    about: Ingestion, compilation and the chat agent are part of OpenKB itself. Report problems there.

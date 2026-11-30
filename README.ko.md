@@ -197,6 +197,10 @@ cd frontend && npm ci && npm run build && cd ../backend && uv build
 [`.github/workflows/release.yml`](.github/workflows/release.yml)이 두 파일을
 빌드해 PyPI 신뢰할 수 있는 게시(trusted publishing)로 업로드합니다.
 
+기여하려면 [CONTRIBUTING.md](CONTRIBUTING.md)(영문)를 참고하세요. 개발 환경 설정,
+풀 리퀘스트 전에 돌릴 검사, 커밋과 풀 리퀘스트 규칙을 설명합니다. 주요 변경
+사항은 [CHANGELOG.md](CHANGELOG.md)(영문)에 정리되어 있습니다.
+
 ## 호환성
 
 `openkb==0.4.3`에 고정되어 있습니다. 프로세스 내 읽기가 OpenKB의 내부 헬퍼 일부

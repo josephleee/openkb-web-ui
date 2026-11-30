@@ -200,6 +200,10 @@ not been built. Publishing is automated: when a GitHub release is published,
 [`.github/workflows/release.yml`](.github/workflows/release.yml) builds both
 files and uploads them to PyPI with trusted publishing.
 
+To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md): development setup,
+checks to run before a pull request, and the commit and pull request
+conventions. Notable changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## Compatibility
 
 Pinned to `openkb==0.4.3`. The in-process reads depend on some of OpenKB's

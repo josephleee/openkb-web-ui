@@ -189,6 +189,10 @@ cd frontend && npm ci && npm run build && cd ../backend && uv build
 [`.github/workflows/release.yml`](.github/workflows/release.yml) 会构建这两个文件，
 并通过 PyPI 可信发布（trusted publishing）上传。
 
+如果想参与贡献，请参阅 [CONTRIBUTING.md](CONTRIBUTING.md)（英文），其中介绍了
+开发环境搭建、提交 pull request 前要运行的检查，以及 commit 和 pull request 的
+约定。重要变更记录在 [CHANGELOG.md](CHANGELOG.md)（英文）中。
+
 ## 兼容性
 
 依赖固定为 `openkb==0.4.3`。进程内的读取用到了 OpenKB 的一些内部辅助函数（例如

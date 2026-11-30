@@ -19,7 +19,7 @@ releases are tagged `v<version>`.
   release is published. ([#4])
 - Contributor documentation: `CONTRIBUTING.md`, a code of conduct (Contributor
   Covenant 2.1), issue forms for bug reports and feature requests, a pull
-  request template, and this changelog.
+  request template, and this changelog. ([#16])
 
 ### Changed
 
@@ -87,3 +87,4 @@ from source as described in the README.
 [#2]: https://github.com/josephleee/openkb-web-ui/pull/2
 [#3]: https://github.com/josephleee/openkb-web-ui/pull/3
 [#4]: https://github.com/josephleee/openkb-web-ui/pull/4
+[#16]: https://github.com/josephleee/openkb-web-ui/pull/16

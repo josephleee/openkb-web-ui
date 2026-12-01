@@ -24,8 +24,7 @@ know here too if they affect this UI.
 
 ## Supported versions
 
-There is no release yet. Fixes go to the latest `main` only. Once releases are
-tagged, the latest release and `main` will receive fixes.
+The latest tagged release (currently v0.1.0) and `main` receive fixes.
 
 ## Security model
 

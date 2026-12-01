@@ -1,0 +1,58 @@
+name: Feature request
+description: Suggest a new feature or an improvement to an existing one.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. Please check the
+        [non-goals for v1](https://github.com/josephleee/openkb-web-ui#non-goals-v1)
+        in the README first. If your idea is one of them, explain below why it
+        should be reconsidered.
+
+        Features of OpenKB itself (ingestion, compilation, the chat agent) belong in
+        [OpenKB's issue tracker](https://github.com/VectifyAI/OpenKB/issues).
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should the UI or the API do? Mockups or examples are welcome.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or workarounds you have tried.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Dashboard
+        - Wiki
+        - Chat
+        - Documents (upload, add URL, remove, recompile)
+        - Graph
+        - Install, packaging or configuration
+        - Other
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to work on this myself (see [CONTRIBUTING.md](https://github.com/josephleee/openkb-web-ui/blob/main/CONTRIBUTING.md)).

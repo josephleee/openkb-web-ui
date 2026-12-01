@@ -1,0 +1,58 @@
+# Weekly dependency updates. Minor and patch bumps arrive as one grouped pull
+# request per ecosystem; major bumps arrive one per pull request, since those
+# are the ones that need reading. CI (.github/workflows/ci.yml) checks each one.
+#
+# A new release waits a week before Dependabot proposes it (security updates
+# are not delayed), so a compromised or broken release has time to be pulled.
+
+version: 2
+
+updates:
+  # Backend. The `uv` ecosystem, not `pip`: it updates backend/uv.lock, which
+  # pins every version the tests and the wheel smoke test run against (most
+  # pyproject.toml requirements are unpinned).
+  - package-ecosystem: uv
+    directory: /backend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      backend-minor-patch:
+        update-types: [minor, patch]
+        # openkb is pinned exactly and coupled to its private helpers (see
+        # pyproject.toml): its bump gets a pull request of its own.
+        exclude-patterns: [openkb]
+    ignore:
+      # Pinned only because openkb pins it; it moves together with openkb.
+      - dependency-name: pageindex
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      frontend-minor-patch:
+        update-types: [minor, patch]
+
+  # Both workflows: ci.yml's major-version tags and release.yml's commit pins.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]

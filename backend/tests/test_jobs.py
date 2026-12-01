@@ -3,7 +3,6 @@ for all four marker cases, SSE line streaming, serialization, remove-plan."""
 
 from __future__ import annotations
 
-import asyncio
 from pathlib import Path
 
 from helpers import parse_sse, wait_for_job
@@ -43,10 +42,10 @@ async def test_add_success_with_ok_marker(client, fake_openkb, kb_dir: Path):
     assert "[OK]" in events[-1]["detail"] and "added" in events[-1]["detail"]
 
     lines = [e["line"] for e in events if e["type"] == "line"]
-    assert any(l.startswith("Adding: ") for l in lines)
+    assert any(line.startswith("Adding: ") for line in lines)
 
     # Spinner dot runs (>=4 dots) are collapsed to a "..." heartbeat.
-    spinner = next(l for l in lines if "Compiling short doc" in l)
+    spinner = next(line for line in lines if "Compiling short doc" in line)
     assert spinner == "    Compiling short doc... 12.3s (in=100, out=50, cached=0)"
 
     job = (await client.get(f"/api/jobs/{job_id}")).json()

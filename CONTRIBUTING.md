@@ -28,8 +28,8 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 You need:
 
-- Python ≥ 3.11 and [`uv`](https://docs.astral.sh/uv/) for the backend
-- Node.js ≥ 20 and npm for the frontend
+- Python 3.11, 3.12 or 3.13 and [`uv`](https://docs.astral.sh/uv/) for the backend
+- Node.js ≥ 20 and npm for the frontend (CI uses Node.js 24)
 
 The commands below are run from the repository root unless a `cd` says
 otherwise.
@@ -38,11 +38,11 @@ otherwise.
 
 ```bash
 cd backend
-uv sync
+uv sync --locked
 ```
 
-`uv sync` creates `backend/.venv` with the runtime and dev dependencies
-(pytest, pytest-asyncio, httpx) from `uv.lock`. It is an editable install, so
+`uv sync --locked` creates `backend/.venv` with the runtime and dev dependencies
+(pytest, pytest-asyncio, httpx and Ruff) from `uv.lock`. It is an editable install, so
 it works without a built frontend.
 
 ### Frontend
@@ -87,13 +87,19 @@ on <http://127.0.0.1:8000>.
 
 ## Check your change
 
-Run these locally before you open a pull request.
+The [CI workflow](.github/workflows/ci.yml) runs on every pull request and
+every push to `main`. Run the following checks locally before opening a PR.
 
-### Backend tests
+### Backend lint and tests
+
+Ruff checks the backend and the shared scripts. CI runs the test commands
+below for each of Python 3.11, 3.12 and 3.13.
 
 ```bash
 cd backend
-uv run pytest -q
+uv run --locked --only-group dev ruff check --output-format=github . ../scripts
+uv sync --locked
+uv run --locked pytest -q
 ```
 
 The suite uses a synthetic KB fixture and needs no LLM key and no network.
@@ -105,34 +111,35 @@ on `main` too; what counts is the `passed` line.
 
 ```bash
 cd frontend
+npm ci
 npm run typecheck   # tsc --noEmit
 npm test            # vitest run
 npm run build       # tsc --noEmit, then vite build into frontend/dist
 ```
 
-### Lint and formatting
-
-No linter or formatter is configured yet: there is no ruff, ESLint or
-Prettier configuration in the repository. The TypeScript type check above is
-the static check today. Match the style of the code around your change, and
-don't reformat code you are not otherwise changing.
+CI runs these three checks in separate jobs, each starting with `npm ci`.
+The TypeScript type check serves as frontend lint. Match the style of the
+code around your change.
 
 ### Python package
 
-If you touch packaging (`backend/pyproject.toml`, `backend/hatch_build.py`) or
-how the backend finds the frontend, build the sdist and wheel as well:
+The package job downloads `frontend/dist` from the frontend build job. To
+build the sdist and wheel locally, first run the frontend build above, then
+run these commands from the repository root with Python 3.13:
 
 ```bash
-cd frontend
-npm ci
-npm run build
-cd ../backend
+cd backend
 uv build
+uvx twine==7.0.0 check --strict dist/*
 ```
 
-This writes `backend/dist/openkb_web-<version>.tar.gz` and the matching
-`.whl`, with the built frontend inside both. `uv build` fails on purpose if
-`frontend/dist` has not been built.
+`uv build` creates the sdist and builds the wheel from it. CI checks that
+both contain `openkb_web/static/index.html`, that the wheel contains JavaScript
+assets, and that its HTML matches the frontend build byte for byte. It then
+checks both distributions with Twine, installs the wheel with the locked
+runtime dependencies, and verifies from outside the checkout that the server
+finds the bundled HTML and JavaScript in `site-packages`. The
+[package job](.github/workflows/ci.yml) contains the full verification commands.
 
 ## Making changes
 
@@ -179,7 +186,7 @@ The history follows [Conventional Commits](https://www.conventionalcommits.org/)
 type(scope): short summary in the imperative, lowercase, no final period
 ```
 
-- **Types** used so far: `feat`, `fix`, `docs` and `build`.
+- **Types** used so far: `feat`, `fix`, `docs`, `build` and `ci`.
 - **Scope** is optional and names the area: `security`, `documents`, `chat`,
   `graph`, `dashboard`, `ui`. Leave it out when a change spans the whole
   project.

@@ -17,6 +17,9 @@ releases are tagged `v<version>`.
 - A release workflow (`.github/workflows/release.yml`) that builds the sdist
   and wheel and publishes them to PyPI with trusted publishing when a GitHub
   release is published. ([#4])
+- CI runs Ruff, pytest on Python 3.11–3.13, TypeScript checks, Vitest, a
+  frontend build and package checks on pull requests and pushes to `main`.
+  Dependabot checks uv, npm and GitHub Actions dependencies weekly. ([#17])
 - Contributor documentation: `CONTRIBUTING.md`, a code of conduct (Contributor
   Covenant 2.1), issue forms for bug reports and feature requests, a pull
   request template, and this changelog. ([#16])
@@ -37,6 +40,14 @@ releases are tagged `v<version>`.
   installs (`uv sync`, `pip install -e`) are unaffected. ([#4])
 - `pageindex==0.3.0.dev1`, the pre-release that `openkb==0.4.3` pins, is now a
   direct dependency, so a plain `uvx openkb-web` can resolve it. ([#4])
+
+### Security
+
+- `openkb-web` now requires a shared access token to bind to a non-loopback
+  address. On loopback, authentication remains optional. Set the token with
+  `OPENKB_WEB_TOKEN`, `--token-file` or `OPENKB_WEB_TOKEN_FILE`. The browser
+  uses a session cookie after sign-in, and API clients can use a bearer
+  token. ([#5])
 
 ## [0.1.0] - 2026-11-26
 
@@ -87,4 +98,6 @@ from source as described in the README.
 [#2]: https://github.com/josephleee/openkb-web-ui/pull/2
 [#3]: https://github.com/josephleee/openkb-web-ui/pull/3
 [#4]: https://github.com/josephleee/openkb-web-ui/pull/4
+[#5]: https://github.com/josephleee/openkb-web-ui/pull/5
 [#16]: https://github.com/josephleee/openkb-web-ui/pull/16
+[#17]: https://github.com/josephleee/openkb-web-ui/pull/17

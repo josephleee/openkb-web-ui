@@ -14,7 +14,8 @@ See CONTRIBUTING.md for setup and conventions.
 
 ## Checklist
 
-- [ ] Backend tests pass: `cd backend && uv run pytest -q`
+- [ ] Backend lint passes: `cd backend && uv run --locked --only-group dev ruff check --output-format=github . ../scripts`
+- [ ] Backend tests pass: `cd backend && uv sync --locked && uv run --locked pytest -q`
 - [ ] Frontend checks pass, if `frontend/` changed: `cd frontend && npm run typecheck && npm test && npm run build`
 - [ ] Tests added or updated for the behaviour this changes
 - [ ] If `README.md` changed, `README.ko.md` and `README.zh-CN.md` say the same (or the PR says which translation is still needed)

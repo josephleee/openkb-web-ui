@@ -116,7 +116,7 @@ Until that release is out, or to work on the code, run it from source as below.
 
 ### From source: production-style (backend serves the built frontend)
 
-These need [`uv`](https://docs.astral.sh/uv/) and Node ≥ 20.
+These need [`uv`](https://docs.astral.sh/uv/) and Node.js 20.x (20.19+), 22.x (22.12+), or 24+.
 
 ```bash
 # 1. Build the frontend

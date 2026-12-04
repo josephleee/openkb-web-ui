@@ -114,7 +114,7 @@ openkb-web --kb-dir /path/to/your/kb            # then open http://127.0.0.1:800
 
 ### 소스에서: 프로덕션 방식 (백엔드가 빌드된 프런트엔드를 서빙)
 
-여기서부터는 [`uv`](https://docs.astral.sh/uv/)와 Node ≥ 20이 필요합니다.
+여기서부터는 [`uv`](https://docs.astral.sh/uv/)와 Node 20.19 이상(20.x), 22.12 이상(22.x) 또는 24 이상이 필요합니다.
 
 ```bash
 # 1. Build the frontend

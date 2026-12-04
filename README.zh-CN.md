@@ -108,7 +108,7 @@ openkb-web --kb-dir /path/to/your/kb            # then open http://127.0.0.1:800
 
 ### 从源码：生产方式（由后端托管构建好的前端）
 
-以下方式需要 [`uv`](https://docs.astral.sh/uv/) 和 Node ≥ 20。
+以下方式需要 [`uv`](https://docs.astral.sh/uv/) 和 Node 20.19+（20.x）、22.12+（22.x）或 24 及以上版本。
 
 ```bash
 # 1. Build the frontend

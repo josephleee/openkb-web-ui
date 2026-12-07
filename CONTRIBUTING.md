@@ -29,7 +29,7 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 You need:
 
 - Python 3.11, 3.12 or 3.13 and [`uv`](https://docs.astral.sh/uv/) for the backend
-- Node.js ≥ 20 and npm for the frontend (CI uses Node.js 24)
+- Node.js 20.x (20.19+), 22.x (22.12+), or 24+ and npm for the frontend (CI uses Node.js 24)
 
 The commands below are run from the repository root unless a `cd` says
 otherwise.

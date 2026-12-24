@@ -31,9 +31,10 @@ async def test_add_success_with_ok_marker(client, fake_openkb, kb_dir: Path):
     assert resp.headers["content-type"].startswith("text/event-stream")
     events = parse_sse(resp.text)
 
-    # State transitions arrive first (replay snapshot or live), done last.
-    assert events[0]["type"] == "state"
-    assert events[0]["state"] in ("queued", "running")
+    # Buffered lines precede the state snapshot. A fast job may already
+    # have finished by the time the event stream subscribes.
+    states = [e["state"] for e in events if e["type"] == "state"]
+    assert states in (["queued", "running"], ["running"], ["succeeded"])
     assert events[-1] == {
         "type": "done",
         "state": "succeeded",

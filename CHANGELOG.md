@@ -8,12 +8,13 @@ releases are tagged `v<version>`.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-24
+
 ### Added
 
-- The `openkb-web` Python package now contains the backend **and** the built
-  frontend, so once it is on PyPI, `uvx openkb-web`, `pipx run openkb-web` or
-  `pip install openkb-web` runs the whole app without Node.js or a source
-  checkout. Nothing has been published to PyPI yet. ([#4])
+- The `openkb-web` Python package bundles the backend and built frontend.
+  Run the app with `uvx openkb-web` or `pipx run openkb-web`, or install it
+  with `pip install openkb-web`. No Node.js or source checkout is required. ([#4])
 - A release workflow (`.github/workflows/release.yml`) that builds the sdist
   and wheel and publishes them to PyPI with trusted publishing when a GitHub
   release is published. ([#4])
@@ -92,7 +93,8 @@ from source as described in the README.
 - The chat agent's page tool is bounded by a temporary runtime guard around
   OpenKB's `parse_pages`. ([#2])
 
-[Unreleased]: https://github.com/josephleee/openkb-web-ui/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/josephleee/openkb-web-ui/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/josephleee/openkb-web-ui/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/josephleee/openkb-web-ui/releases/tag/v0.1.0
 [#1]: https://github.com/josephleee/openkb-web-ui/pull/1
 [#2]: https://github.com/josephleee/openkb-web-ui/pull/2

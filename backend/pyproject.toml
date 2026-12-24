@@ -1,6 +1,6 @@
 [project]
 name = "openkb-web"
-version = "0.1.0"
+version = "0.1.1"
 description = "Self-hostable web UI for OpenKB: browse the wiki, chat over it, manage documents, and explore the knowledge graph."
 readme = "README.md"
 requires-python = ">=3.11"
